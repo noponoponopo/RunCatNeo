@@ -42,21 +42,30 @@ struct CustomMetricsCardView: View {
         }
     }
 
+    private var contentLayout: CustomMetricsContentLayout {
+        snapshot.contentLayout ?? .indented
+    }
+
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            icon
-                .frame(width: 24, height: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: snapshot.title)
-                Group {
-                    ForEach(snapshot.metrics.enumerated(), id: \.offset) { _, metric in
-                        CustomMetricView(metric: metric)
+        Group {
+            if contentLayout == .compact {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .center, spacing: 12) {
+                        icon
+                            .frame(width: 24, height: 24)
+                        Text(verbatim: snapshot.title)
                     }
-                    Text("lastUpdated:\(lastUpdatedDetail)", bundle: .module)
-                        .font(.caption)
-                        .foregroundStyle(isFailed ? Color.red : Color.secondary)
+                    details(indented: false)
                 }
-                .padding(.leading, 12)
+            } else {
+                HStack(alignment: .top, spacing: 12) {
+                    icon
+                        .frame(width: 24, height: 24)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: snapshot.title)
+                        details(indented: true)
+                    }
+                }
             }
         }
         .fixedSize()
@@ -87,5 +96,20 @@ struct CustomMetricsCardView: View {
     private func loadIcon(from url: URL?) async -> NSImage? {
         guard let url, let data = try? await appDependencies.dataClient.fetch(url) else { return nil }
         return NSImage(data: data)
+    }
+
+    private func details(indented: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(snapshot.metrics.enumerated(), id: \.offset) { _, metric in
+                    CustomMetricView(metric: metric)
+                }
+            }
+            .padding(.leading, indented ? 8 : 0)
+            Text("lastUpdated:\(lastUpdatedDetail)", bundle: .module)
+                .font(.caption)
+                .foregroundStyle(isFailed ? Color.red : Color.secondary)
+                .padding(.leading, indented ? 8 : 0)
+        }
     }
 }
