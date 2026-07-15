@@ -42,18 +42,38 @@ struct CustomMetricsCardView: View {
         }
     }
 
+    private var textOverflow: CustomMetricsTextOverflow {
+        snapshot.textOverflow ?? .expand
+    }
+
     private var contentLayout: CustomMetricsContentLayout {
         snapshot.contentLayout ?? .indented
     }
 
     var body: some View {
+        ViewThatFits(in: .vertical) {
+            cardContent
+                .fixedSize(horizontal: false, vertical: true)
+            ScrollView {
+                cardContent
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .scrollIndicators(.visible)
+        }
+        .task(id: snapshot.iconURL) {
+            loadedIcon = await loadIcon(from: snapshot.iconURL)
+        }
+    }
+
+    @ViewBuilder
+    private var cardContent: some View {
         Group {
             if contentLayout == .compact {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .center, spacing: 12) {
                         icon
                             .frame(width: 24, height: 24)
-                        Text(verbatim: snapshot.title)
+                        title
                     }
                     details(indented: false)
                 }
@@ -62,20 +82,21 @@ struct CustomMetricsCardView: View {
                     icon
                         .frame(width: 24, height: 24)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: snapshot.title)
+                        title
                         details(indented: true)
                     }
                 }
             }
         }
-        .fixedSize()
         .padding(.leading, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
         .materialCellStyle()
-        .task(id: snapshot.iconURL) {
-            loadedIcon = await loadIcon(from: snapshot.iconURL)
-        }
+    }
+
+    private var title: some View {
+        Text(verbatim: snapshot.title)
+            .lineLimit(textOverflow == .wrap ? nil : 1)
     }
 
     @ViewBuilder
@@ -102,7 +123,7 @@ struct CustomMetricsCardView: View {
         VStack(alignment: .leading, spacing: 2) {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(snapshot.metrics.enumerated(), id: \.offset) { _, metric in
-                    CustomMetricView(metric: metric)
+                    CustomMetricView(metric: metric, textOverflow: textOverflow)
                 }
             }
             .padding(.leading, indented ? 8 : 0)

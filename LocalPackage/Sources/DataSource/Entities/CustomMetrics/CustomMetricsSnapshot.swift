@@ -24,6 +24,7 @@ public struct CustomMetricsSnapshot: Codable, Sendable, Equatable {
     public var title: String
     public var symbol: String?
     public var iconURL: URL?
+    public var textOverflow: CustomMetricsTextOverflow?
     public var contentLayout: CustomMetricsContentLayout?
     public var metricsBarValue: String?
     public var metrics: [CustomMetric]
@@ -33,6 +34,7 @@ public struct CustomMetricsSnapshot: Codable, Sendable, Equatable {
         title: String,
         symbol: String? = nil,
         iconURL: URL? = nil,
+        textOverflow: CustomMetricsTextOverflow? = nil,
         contentLayout: CustomMetricsContentLayout? = nil,
         metricsBarValue: String? = nil,
         metrics: [CustomMetric] = [],
@@ -41,11 +43,18 @@ public struct CustomMetricsSnapshot: Codable, Sendable, Equatable {
         self.title = title
         self.symbol = symbol
         self.iconURL = iconURL
+        self.textOverflow = textOverflow
         self.contentLayout = contentLayout
         self.metricsBarValue = metricsBarValue
         self.metrics = metrics
         self.lastUpdatedDate = lastUpdatedDate
     }
+}
+
+public enum CustomMetricsTextOverflow: String, Codable, Sendable, Equatable {
+    case truncate
+    case wrap
+    case expand
 }
 
 public enum CustomMetricsContentLayout: String, Codable, Sendable, Equatable {

@@ -19,6 +19,7 @@ A valid file might look like this:
   "title": "Claude Code",
   "symbol": "staroflife",
   "iconURL": "https://example.com/icon.png",
+  "textOverflow": "truncate",
   "contentLayout": "compact",
   "metricsBarValue": "5.4%",
   "metrics": [
@@ -45,6 +46,7 @@ The values above are illustrative. `title`, `symbol`, and the metric labels are 
 | `title`           | string         | yes      | Card header text. |
 | `symbol`          | string         | no       | [SF Symbol](https://developer.apple.com/sf-symbols/) identifier shown next to the title. Defaults to `chart.bar.horizontal.page.fill`. |
 | `iconURL`         | string         | no       | `https://` or `file://` URL for the card icon. A remote URL causes a network request to its host. Falls back to `symbol` when the image cannot be loaded. |
+| `textOverflow`    | string         | no       | Long-line behavior: `truncate`, `wrap`, or `expand`. Defaults to `expand` to preserve the original behavior. |
 | `contentLayout`   | string         | no       | Card body layout: `compact` uses the space below the icon; `indented` aligns all rows to the right of the icon. Defaults to `indented` to preserve the original behavior. |
 | `metricsBarValue` | string         | no       | Short text shown in the Metrics Bar (the dedicated menu-bar item) next to the source's symbol. Displayed verbatim; keep it short — the bar caps the label width and truncates longer strings. Each source is hidden in the bar by default: click the Metrics Bar and flip the source's toggle to show it. When the source is shown but this field is omitted, the bar renders `---`. |
 | `metrics`         | array<Metric\> | yes      | Rows displayed inside the card. Empty array is allowed. |
@@ -57,7 +59,7 @@ The values above are illustrative. `title`, `symbol`, and the metric labels are 
 | `title`           | string  | yes      | Row label. The row is rendered as `title: formattedValue`. |
 | `formattedValue`  | string  | yes      | The completed display string. Include any units, currency symbols, or suffixes (e.g. `"5.4%"`, `"$3.21"`, `"42 days"`). |
 | `normalizedValue` | number  | no       | A value between 0 and 1. When present, a horizontal progress bar is drawn under the row. When omitted, only the `title: formattedValue` text is shown. |
-| `detail`          | string  | no       | Secondary text shown below the row. |
+| `detail`          | string  | no       | Secondary text shown below the row. Uses middle truncation when `textOverflow` is `truncate`. |
 | `state`           | string  | no       | Semantic status: `active`, `waiting`, `completed`, or `error`. Shown as a colored dot. |
 
 ## Display rules
@@ -67,6 +69,10 @@ The values above are illustrative. `title`, `symbol`, and the metric labels are 
 - The bar is drawn in the accent color regardless of the value — it does not change color as the value grows. Encode any severity you want to convey in `formattedValue` itself.
 - If `metrics` is empty, the card shows only its title and the last-updated line.
 - `metricsBarValue` is rendered verbatim in the Metrics Bar with a monospaced digit font, prefixed by the source's `symbol`.
+- `truncate` and `wrap` do not widen a column. They use the width established by other cards in the same column, or the dashboard's original width when no card widens it. `truncate` keeps text on one line, while `wrap` uses as many lines as needed.
+- `expand` preserves the original behavior: a card's content can widen its column.
+- Cards are arranged into additional columns only when the dashboard would exceed the screen's visible height.
+- A single card taller than the visible height is clipped to that height and becomes internally scrollable.
 
 ## Failure behavior
 

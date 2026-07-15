@@ -23,6 +23,7 @@ import SwiftUI
 
 struct CustomMetricView: View {
     var metric: CustomMetric
+    var textOverflow: CustomMetricsTextOverflow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -34,15 +35,19 @@ struct CustomMetricView: View {
                         .accessibilityHidden(true)
                 }
                 Text(verbatim: metric.title)
+                    .lineLimit(textOverflow == .wrap ? nil : 1)
                 Spacer(minLength: 4)
                 Text(verbatim: metric.formattedValue)
                     .foregroundStyle(.secondary)
+                    .lineLimit(textOverflow == .wrap ? nil : 1)
             }
             .font(.caption)
             if let detail = metric.detail {
                 Text(verbatim: detail)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
+                    .lineLimit(textOverflow == .wrap ? nil : 1)
+                    .truncationMode(textOverflow == .truncate ? .middle : .tail)
             }
             if let normalizedValue = metric.normalizedValue {
                 BarGraphView(value: max(0, min(1, normalizedValue)) * 100)
