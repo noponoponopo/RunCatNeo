@@ -208,13 +208,11 @@ struct CustomMetricsService {
                         currentBookmark = refreshed
                         persistRefreshedBookmark(refreshed, for: source.id)
                     }
-                    guard urlClient.startAccessingSecurityScopedResource(url) else {
-                        emitFailure(for: source)
-                        try await Task.sleep(for: .seconds(5))
-                        continue
-                    }
+                    let didStartAccess = urlClient.startAccessingSecurityScopedResource(url)
                     defer {
-                        urlClient.stopAccessingSecurityScopedResource(url)
+                        if didStartAccess {
+                            urlClient.stopAccessingSecurityScopedResource(url)
+                        }
                     }
                     loadSnapshot(from: url, for: source)
                     let watchStream = fileWatcherClient.watch(url)
@@ -226,7 +224,7 @@ struct CustomMetricsService {
                 } catch is CancellationError {
                     return
                 } catch {
-                    emitFailure(for: source)
+                    loadSnapshot(from: source.fileURL, for: source)
                     try? await Task.sleep(for: .seconds(5))
                 }
             }

@@ -105,6 +105,32 @@ struct CustomMetricsSnapshotTests {
     }
 
     @Test
+    func decode_snapshot_with_metric_command() throws {
+        let json = """
+            {
+              "title": "Actions",
+              "metrics": [
+                { "title": "Refresh", "formattedValue": "↻", "command": "open -a Finder" }
+              ],
+              "lastUpdatedDate": "2026-06-05T04:50:40Z"
+            }
+            """.data(using: .utf8)!
+        #expect(
+            try decoder.decode(CustomMetricsSnapshot.self, from: json) == CustomMetricsSnapshot(
+                title: "Actions",
+                metrics: [
+                    CustomMetric(
+                        title: "Refresh",
+                        formattedValue: "↻",
+                        command: "open -a Finder"
+                    ),
+                ],
+                lastUpdatedDate: try #require(ISO8601DateFormatter().date(from: "2026-06-05T04:50:40Z"))
+            )
+        )
+    }
+
+    @Test
     func decode_snapshot_with_iconURL() throws {
         let json = """
             {

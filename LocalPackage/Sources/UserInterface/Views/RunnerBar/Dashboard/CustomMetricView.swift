@@ -19,13 +19,30 @@
  */
 
 import DataSource
+import Model
 import SwiftUI
 
 struct CustomMetricView: View {
     var metric: CustomMetric
     var textOverflow: CustomMetricsTextOverflow
+    @Environment(\.appDependencies) private var appDependencies
 
     var body: some View {
+        Group {
+            if let command = metric.command {
+                Button {
+                    appDependencies.processClient.run(command)
+                } label: {
+                    content
+                }
+                .buttonStyle(.plain)
+            } else {
+                content
+            }
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 5) {
                 if let state = metric.state {

@@ -31,7 +31,8 @@ A valid file might look like this:
     },
     { "title": "Context", "formattedValue": "5.4%",  "normalizedValue": 0.054 },
     { "title": "5h",      "formattedValue": "16.4%", "normalizedValue": 0.164 },
-    { "title": "7d",      "formattedValue": "1.0%",  "normalizedValue": 0.01  }
+    { "title": "7d",      "formattedValue": "1.0%",  "normalizedValue": 0.01  },
+    { "title": "Refresh", "formattedValue": "↻",      "command": "open -a 'RunCatNeo'" }
   ],
   "lastUpdatedDate": "2026-06-05T04:50:40Z"
 }
@@ -61,6 +62,7 @@ The values above are illustrative. `title`, `symbol`, and the metric labels are 
 | `normalizedValue` | number  | no       | A value between 0 and 1. When present, a horizontal progress bar is drawn under the row. When omitted, only the `title: formattedValue` text is shown. |
 | `detail`          | string  | no       | Secondary text shown below the row. Uses middle truncation when `textOverflow` is `truncate`. |
 | `state`           | string  | no       | Semantic status: `active`, `waiting`, `completed`, or `error`. Shown as a colored dot. |
+| `command`         | string  | no       | Shell command executed via `/bin/zsh -c` when the row is clicked. When present, the row becomes clickable and runs the command in a detached child process. RunCat does not display the command's output — use this for fire-and-forget actions (open an app, trigger a refresh, post a notification). |
 
 ## Display rules
 
@@ -73,6 +75,7 @@ The values above are illustrative. `title`, `symbol`, and the metric labels are 
 - `expand` preserves the original behavior: a card's content can widen its column.
 - Cards are arranged into additional columns only when the dashboard would exceed the screen's visible height.
 - A single card taller than the visible height is clipped to that height and becomes internally scrollable.
+- A metric with a `command` becomes a clickable button. Clicking it runs the command through `/bin/zsh -c` in a detached process. The row keeps its normal appearance — there is no separate "run" affordance.
 
 ## Failure behavior
 
